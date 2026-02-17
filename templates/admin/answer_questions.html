@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <h2 class="mb-4">Answer Questions for {{ project.title }}</h2>
+    
+    {% if questions %}
+    <form method="POST">
+        {% for question in questions %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">{{ question.content }}</h5>
+                
+                {% if question.answers %}
+                <div class="my-3">
+                    <h6>Previous Answers:</h6>
+                    {% for answer in question.answers %}
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <p class="card-text">{{ answer.content }}</p>
+                            <small class="text-muted">
+                                By {{ answer.user.username }} on {{ answer.submitted_at.strftime('%Y-%m-%d %H:%M') }}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <label for="answer_{{ question.id }}" class="form-label">Your Answer:</label>
+                    {% set admin_answer = None %}
+                    {% for answer in question.answers if answer.user_id == current_user.id %}
+                        {% set admin_answer = answer %}
+                    {% endfor %}
+                    <textarea class="form-control" id="answer_{{ question.id }}" 
+                              name="answer_{{ question.id }}" rows="3">{% if admin_answer %}{{ admin_answer.content }}{% endif %}</textarea>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Submit Answers</button>
+        <a href="{{ url_for('admin_view_project', project_id=project.id) }}" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+    {% else %}
+    <div class="alert alert-info">
+        <p>No questions available for this project.</p>
+        <a href="{{ url_for('manage_questions', project_id=project.id) }}" 
+           class="btn btn-primary mt-2">Add Questions</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

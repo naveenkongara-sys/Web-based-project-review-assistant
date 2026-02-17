@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>{{ project.title }}</h2>
+            <p class="text-muted">Status: {{ project.status }}</p>
+            <p>{{ project.description }}</p>
+            <p><strong>Deadline:</strong> {{ project.deadline.strftime('%Y-%m-%d') }}</p>
+            {% if project.file_name %}
+            <a href="{{ url_for('download_file', filename=project.file_name) }}" 
+               class="btn btn-primary">Download Project File</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <h3>Questions</h3>
+            {% if questions %}
+                {% for question in questions %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ question.content }}</h5>
+                        
+                        <!-- Answers -->
+                        {% if question.answers %}
+                        <div class="mt-3">
+                            <h6>Answers:</h6>
+                            {% for answer in question.answers %}
+                            <div class="card mb-2">
+                                <div class="card-body">
+                                    <p class="card-text">{{ answer.content }}</p>
+                                    <small class="text-muted">
+                                        Answered on {{ answer.submitted_at.strftime('%Y-%m-%d %H:%M') }}
+                                    </small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Answer Form -->
+                        {% if current_user.role != 'admin' %}
+                        <form method="POST" action="{{ url_for('answer_question', question_id=question.id) }}" 
+                              class="mt-3">
+                            <div class="form-group">
+                                <label for="answer{{ question.id }}">Your Answer:</label>
+                                <textarea class="form-control" id="answer{{ question.id }}" 
+                                          name="content" rows="3" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary mt-2">Submit Answer</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No questions available for this project.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
